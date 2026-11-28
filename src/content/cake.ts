@@ -73,10 +73,6 @@ export type CakesTable = RljsonTable<Cake, 'cakes'>;
 // .............................................................................
 /**
  * Sample Table as BoilerPlate for Tests and Examples
- */
-// .............................................................................
-/**pnpm build
- * Sample Table as BoilerPlate for Tests and Examples
  * @param cakeKey - the key of the cake table cfg
  */
 export const createCakeTableCfg = (cakeKey: string): TableCfg => ({
