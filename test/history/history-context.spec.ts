@@ -20,8 +20,10 @@ import {
   validateHistoryContext,
 } from '../../src/history/history-context';
 import { createInsertHistoryTableCfg } from '../../src/insertHistory/insertHistory';
-import { exampleTableCfg } from '../../src/content/table-cfg';
-import { validateRljsonAgainstTableCfg } from '../../src/content/table-cfg';
+import {
+  exampleTableCfg,
+  validateRljsonAgainstTableCfg,
+} from '../../src/content/table-cfg';
 
 describe('HistoryContext', () => {
   describe('isShortUserId', () => {
