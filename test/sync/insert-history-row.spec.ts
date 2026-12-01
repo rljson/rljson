@@ -49,6 +49,33 @@ describe('InsertHistoryRow', () => {
     });
   });
 
+  describe('context field', () => {
+    it('is optional and carries who caused the insert', () => {
+      const row: InsertHistoryRow<'test'> = {
+        testRef: 'ref1',
+        timeId: '1700000000000:AbCd',
+        route: '/test',
+        user: 2,
+        context: { type: 'service', service: 'import' },
+      };
+      expect(row.user).toBe(2);
+      expect(row.context).toEqual({ type: 'service', service: 'import' });
+    });
+
+    it('is a json column of the table config', () => {
+      const cfg = createInsertHistoryTableCfg({
+        key: 'test',
+        type: 'components',
+        columns: [],
+        isHead: false,
+        isRoot: false,
+        isShared: false,
+      });
+      const column = cfg.columns.find((c) => c.key === 'context');
+      expect(column?.type).toBe('json');
+    });
+  });
+
   describe('origin field', () => {
     it('accepts a ClientId string', () => {
       const row: InsertHistoryRow<'test'> = {
@@ -109,6 +136,8 @@ describe('InsertHistoryRow', () => {
         'origin',
         'previous',
         'clientTimestamp',
+        'user',
+        'context',
       ]);
     });
   });

@@ -541,6 +541,8 @@ Each `InsertHistoryRow` contains:
 | `origin`          | `ClientId \| Ref`       | Who performed the insert (optional)             |
 | `previous`        | `InsertHistoryTimeId[]` | Causal predecessors — supports merge (optional) |
 | `clientTimestamp` | `number`                | Client-side wall-clock timestamp (optional)     |
+| `user`            | `ShortUserId`           | The user who caused the insert (optional)       |
+| `context`         | `HistoryContext`        | The rest of the history context (optional)      |
 
 The `previous` field enables **causal ordering**: each insert can declare
 which prior inserts it depends on. When multiple clients insert concurrently,
@@ -567,12 +569,39 @@ supporting merge semantics.
         "timeId": "1700000000000:AbCd",
         "multiEditRef": "xyz...",
         "dataRef": "abc...",
-        "previous": ["1699999999999:ZzZz"]
+        "previous": ["1699999999999:ZzZz"],
+        "user": 7
       }
     ]
   }
 }
 ```
+
+### HistoryContext
+
+Who or what caused a change is stored on the history row, never on the data
+rows. Two users writing the same data produce the same data hash; only their
+history rows differ. The data rows do not grow.
+
+The insert and the edit history store a `HistoryContext` in two optional
+columns: `user` as a plain `number`, and the other keys in the `json` column
+`context`. Most changes name a user and nothing else; Rljson gives every
+nested object a `_hash` of its own, so `{ "context": { "user": 7 } }` would
+take about 50 bytes per row where `"user": 7` takes 9.
+`historyContextColumns()` splits a context, `historyContextOf()` joins it.
+
+| Key       | Type          | Meaning                                                    |
+| --------- | ------------- | ---------------------------------------------------------- |
+| `user`    | `ShortUserId` | The user, or the user a service acts on behalf of          |
+| `type`    | `string`      | `user` (default when absent), `service` or an own value    |
+| `service` | `string`      | The service, only with `type: 'service'`                   |
+
+Any other key may be added. `validateHistoryContext()` checks the fixed keys.
+
+A `ShortUserId` is an integer from 1 to 65535 (two bytes). A users table
+(`createUsersTableCfg()`, a components table with `id`, `shortId`,
+`displayName`) maps the long ID of a user to it. A short ID is given once and
+never reused, so an old history row never names a different user.
 
 ## Routing
 
@@ -636,6 +665,7 @@ The payload transmitted on the wire between Connector and Server:
 | `stamp` | `RefStamp`              | Hub order         | Where a stamping hub placed the ref    |
 | `src`   | `string`                | Source node       | Node to read the ref's data from first |
 | `holders` | `RouteHolders`        | Holders           | Which node holds which ref of the route |
+| `ctx`   | `HistoryContext`        | History context   | Who or what caused the change          |
 
 `src` is set by the relaying hub, never by the sender: the node id of the
 client it received the ref from, or nothing when it does not know that node.

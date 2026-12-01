@@ -1,0 +1,33 @@
+{
+  "key": "users",
+  "type": "components",
+  "columns": [
+    {
+      "key": "_hash",
+      "type": "string",
+      "titleLong": "Hash",
+      "titleShort": "Hash"
+    },
+    {
+      "key": "id",
+      "type": "string",
+      "titleLong": "User ID",
+      "titleShort": "ID"
+    },
+    {
+      "key": "shortId",
+      "type": "number",
+      "titleLong": "Short User ID",
+      "titleShort": "Short ID"
+    },
+    {
+      "key": "displayName",
+      "type": "string",
+      "titleLong": "Display Name",
+      "titleShort": "Name"
+    }
+  ],
+  "isHead": true,
+  "isRoot": true,
+  "isShared": false
+}
