@@ -37,6 +37,18 @@
       "type": "jsonArray",
       "titleLong": "Previous Values",
       "titleShort": "Previous"
+    },
+    {
+      "key": "user",
+      "type": "number",
+      "titleLong": "User",
+      "titleShort": "User"
+    },
+    {
+      "key": "context",
+      "type": "json",
+      "titleLong": "Context",
+      "titleShort": "Context"
     }
   ],
   "isHead": false,

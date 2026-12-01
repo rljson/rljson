@@ -17,6 +17,8 @@ export * from './edit/edit.ts';
 export * from './edit/multi-edit.ts';
 export * from './example.ts';
 export * from './example/bakery-example.ts';
+export * from './history/history-context.ts';
+export * from './history/users.ts';
 export * from './insert/insert-validator.ts';
 export * from './insert/insert.ts';
 export * from './insertHistory/insertHistory.ts';

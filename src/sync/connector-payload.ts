@@ -4,6 +4,7 @@
 // Use of this source code is governed by terms that can be
 // found in the LICENSE file in the root of this package.
 
+import { HistoryContext } from '../history/history-context.ts';
 import { InsertHistoryTimeId } from '../insertHistory/insertHistory.ts';
 
 import { ClientId } from './client-id.ts';
@@ -31,6 +32,7 @@ import { RouteHolders, routeHoldersExample } from './route-holders.ts';
  * | `stamp`   | Hub order         | Where a stamping hub placed the ref     |
  * | `src`     | Source node       | Node to read the ref's data from first  |
  * | `holders` | Holders           | Which node holds which ref of the route |
+ * | `ctx`     | History context   | Who or what caused the change           |
  */
 export type ConnectorPayload = {
   /** The ref (InsertHistoryTimeId) being announced. */
@@ -83,6 +85,13 @@ export type ConnectorPayload = {
    * may ask these nodes for the data before the hub.
    */
   holders?: RouteHolders;
+
+  /**
+   * Who or what caused the change the ref stands for, as the sender's insert
+   * history recorded it. A receiver that writes the change into its own
+   * history keeps it there, so every node names the same author.
+   */
+  ctx?: HistoryContext;
 };
 
 // .............................................................................
@@ -109,4 +118,5 @@ export const connectorPayloadFullExample = (): ConnectorPayload => ({
   stamp: { domain: 'example', epoch: 1, hub: 'hub_ExAmPlE', n: 1 },
   src: 'node_ExAmPlE',
   holders: routeHoldersExample(),
+  ctx: { user: 7 },
 });

@@ -7,6 +7,7 @@
 import { Json } from '@rljson/json';
 
 import { ColumnCfg, TableCfg } from '../content/table-cfg.ts';
+import { HistoryContext, ShortUserId } from '../history/history-context.ts';
 import { RljsonTable } from '../rljson.ts';
 
 export interface EditHistory extends Json {
@@ -14,6 +15,10 @@ export interface EditHistory extends Json {
   multiEditRef: string;
   dataRef: string;
   previous: string[];
+  /** The user who caused the edit, see `historyContextColumns` */
+  user?: ShortUserId;
+  /** The rest of the history context, without `user` */
+  context?: HistoryContext;
   _hash: string;
 }
 
@@ -59,6 +64,18 @@ export const createEditHistoryTableCfg = (cakeKey: string): TableCfg =>
         type: 'jsonArray',
         titleLong: 'Previous Values',
         titleShort: 'Previous',
+      },
+      {
+        key: 'user',
+        type: 'number',
+        titleLong: 'User',
+        titleShort: 'User',
+      },
+      {
+        key: 'context',
+        type: 'json',
+        titleLong: 'Context',
+        titleShort: 'Context',
       },
     ] as ColumnCfg[],
     isHead: false,

@@ -55,6 +55,7 @@ describe('ConnectorPayload', () => {
         node_OtHeR: '1700000000001:EfGh',
         node_BeHiNd: '1700000000000:XyZw',
       });
+      expect(payload.ctx).toEqual({ user: 7 });
     });
   });
 

@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+### `HistoryContext`: who caused a change
+
+- **New type `HistoryContext`**: free JSON that says who or what caused a
+  change, with the fixed keys `user` (a `ShortUserId`), `type` (`user`,
+  `service` or an own value) and `service`. `validateHistoryContext()` checks
+  them, `isEmptyHistoryContext()` tells an empty one.
+- **New optional columns `user`** (`number`) **and `context`** (`json`) in the
+  insert history (`InsertHistoryRow`) and the edit history (`EditHistory`):
+  the user as a plain number, the other keys of the context in `context`.
+  `historyContextColumns()` splits a context into them, `historyContextOf()`
+  joins them again. The data rows and their hashes stay untouched. Rows
+  without a context stay valid; an existing history table gets the columns
+  when it is extended with the new config.
+- **`ShortUserId`**: an integer from 1 to 65535, `isShortUserId()`,
+  `maxShortUserId`.
+- **Users table**: `UserRow` (`id`, `shortId`, `displayName`), `UsersTable`,
+  `createUsersTableCfg()`, `exampleUsersTable()`: maps the long ID of a user
+  to the short one.
+- **New optional field `ctx`** in `ConnectorPayload`: the `HistoryContext` of
+  the announced change.
+
 ### `ConnectorPayload.holders`: which node holds which ref
 
 - **New optional field `holders`** (`RouteHolders`): per node id, the newest

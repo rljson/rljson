@@ -6,6 +6,7 @@
 
 import { TableCfg } from '../content/table-cfg.ts';
 import { bakeryExample } from '../example/bakery-example.ts';
+import { HistoryContext, ShortUserId } from '../history/history-context.ts';
 import { RljsonTable } from '../rljson.ts';
 import { RouteRef } from '../route/route.ts';
 import { ClientId } from '../sync/client-id.ts';
@@ -23,6 +24,8 @@ export type InsertHistoryRow<Str extends string> = {
   origin?: ClientId | Ref; //Custom origin of the insert or edit (ClientId or legacy Ref)
   previous?: InsertHistoryTimeId[]; //Merge --> multiple previous edits or inserts
   clientTimestamp?: number; //Client-side wall-clock timestamp (ms since epoch)
+  user?: ShortUserId; //The user who caused the insert, see historyContextColumns
+  context?: HistoryContext; //The rest of the history context, without user
 };
 
 export type InsertHistoryTable<Str extends string> = RljsonTable<
@@ -75,6 +78,18 @@ export const createInsertHistoryTableCfg = (tableCfg: TableCfg): TableCfg => ({
       type: 'number',
       titleLong: 'Client Timestamp',
       titleShort: 'Timestamp',
+    },
+    {
+      key: 'user',
+      type: 'number',
+      titleLong: 'User',
+      titleShort: 'User',
+    },
+    {
+      key: 'context',
+      type: 'json',
+      titleLong: 'Context',
+      titleShort: 'Context',
     },
   ],
   isHead: false,

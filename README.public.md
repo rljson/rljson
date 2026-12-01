@@ -28,6 +28,7 @@ Core types, validation, and sync protocol for the RLJSON data format.
   - [Insert](#insert)
   - [InsertHistory](#inserthistory)
   - [Edits, MultiEdits, EditHistory](#edits-multiedits-edithistory)
+  - [HistoryContext and users](#historycontext-and-users)
 - [Routing](#routing)
 - [Sync Protocol](#sync-protocol)
   - [ConnectorPayload](#connectorpayload)
@@ -218,7 +219,8 @@ const errors = validateInsert(insert);
 
 `InsertHistoryRow` tracks each insert operation with a unique `timeId`, the
 `route` that was modified, and optional `origin`, `previous` (causal
-predecessors), and `clientTimestamp`.
+predecessors), `clientTimestamp`, `user` and `context` (who caused the insert,
+see [HistoryContext and users](#historycontext-and-users)).
 
 ```typescript
 import { InsertHistoryRow, InsertHistoryTimeId } from '@rljson/rljson';
@@ -238,6 +240,51 @@ const row: InsertHistoryRow<'ingredients'> = {
 - **Edit**: A named action with a type and data payload (`EditAction`)
 - **MultiEdit**: Chains edits into a linked list via `previous` ref
 - **EditHistory**: Tracks the full chain of multi-edits with `timeId` timestamps
+  and optional `user` and `context`
+
+### HistoryContext and users
+
+A `HistoryContext` says who or what caused a change. It is stored on the row of
+the insert or edit history, never on the data rows: equal data keeps its hash,
+whoever wrote it, and the data rows do not grow.
+
+```typescript
+import {
+  HistoryContext,
+  createUsersTableCfg,
+  isShortUserId,
+  validateHistoryContext,
+} from '@rljson/rljson';
+
+// A user changed the data
+const byUser: HistoryContext = { user: 7 };
+
+// A service changed the data on behalf of user 2
+const byService: HistoryContext = {
+  type: 'service',
+  service: 'nightly-import',
+  user: 2,
+};
+
+validateHistoryContext(byService); // [] — no errors
+isShortUserId(7); // true: an integer from 1 to 65535
+```
+
+The context is free JSON; `user`, `type` and `service` have a fixed meaning.
+A history row stores `user` as a plain number column and the rest in the
+`json` column `context`, as Rljson gives every nested object a hash of its
+own: `historyContextColumns(context)` splits it, `historyContextOf(row)` joins
+it again.
+
+```typescript
+historyContextColumns(byService);
+// { user: 2, context: { type: 'service', service: 'nightly-import' } }
+historyContextOf({ user: 7 }); // { user: 7 }
+```
+
+`user` is a **short user ID** of one or two bytes. A users table
+(`createUsersTableCfg()`, rows `{ id, shortId, displayName }`) maps the long
+ID of a user to it. A short ID is given once and never again.
 
 ## Routing
 
@@ -287,6 +334,7 @@ const enriched: ConnectorPayload = {
   stamp: { domain: 'office', epoch: 3, hub: 'node-7', n: 12 }, // hub order
   src: 'node-3',           // set by the relaying hub: the node it came from
   holders: { 'node-3': 'ref', 'node-5': 'prev-timeId' }, // set by the hub
+  ctx: { user: 7 },        // who caused the change
 };
 ```
 
@@ -298,6 +346,10 @@ A hub also sets `holders` on what it sends: per node, the newest ref that node
 holds completely (`RouteHolders`). A client says its node holds a ref by
 sending a `HeldPayload` (`{ r }`) on `syncEvents(route).held`. A reader may ask
 these nodes for the data before the hub.
+
+A sender sets `ctx` to the `HistoryContext` of the change it announces. A
+receiver that writes the change into its own history keeps it, so every node
+names the same author.
 
 ### AckPayload
 
