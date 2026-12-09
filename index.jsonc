@@ -31,7 +31,7 @@
     // "<repo-b>": "why / API"
     "usedBy": {
       "io": "Rljson, TableCfg, ContentType for every Io",
-      "db": "routes, table types, Connector wire types (ConnectorPayload, SyncConfig)",
+      "db": "routes, table types, Connector wire types (ConnectorPayload, SyncConfig), mergeLayer/mergeSliceIds",
       "server": "ConnectorPayload (src and holders set by the hub), syncEvents incl. held, RouteHolders, HeldPayload, RefStamp",
       "fs-agent": "tree and edit types, routes",
       "mongo-agent": "table types, routes",
