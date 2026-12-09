@@ -56,7 +56,11 @@ export interface Layer extends Json {
   add: Record<SliceId, ComponentRef>;
 
   /**
-   * Use this property to remove assignments from the base layer.
+   * Removes assignments of the base layer. The keys are the slice ids whose
+   * assignment is dropped; the values name the component they had.
+   *
+   * Unlike `SliceIds.remove`, which is a list of slice ids, this is a record.
+   * `resolveLayer` resolves a chain of layers.
    */
   remove?: Record<SliceId, ComponentRef>;
 }

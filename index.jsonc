@@ -9,7 +9,7 @@
   "name": "@rljson/rljson",
 
   // 1-2 sentence summary about this repo.
-  "summary": "Layer 0 of Rljson: the data format and its types. Tables (components, layers, cakes, sliceIds, trees, edits, insertHistory), TableCfg, Route, refs, validation, examples; HistoryContext (who caused a change, on history rows), ShortUserId, users table; sync wire types (ConnectorPayload incl. stamp/src/holders, RouteHolders, HeldPayload, AckPayload, GapFill, SyncConfig, ClientId, RefStamp).",
+  "summary": "Layer 0 of Rljson: the data format and its types. Tables (components, layers, cakes, sliceIds, trees, edits, insertHistory), TableCfg, Route, refs, validation, examples; Revision with optional version; resolveSliceIds, resolveLayer (base chains); HistoryContext (who caused a change, on history rows), ShortUserId, users table; sync wire types (ConnectorPayload incl. stamp/src/holders, RouteHolders, HeldPayload, AckPayload, GapFill, SyncConfig, ClientId, RefStamp).",
 
   // 1-3 bullet points: the problem space.
   "domain": [

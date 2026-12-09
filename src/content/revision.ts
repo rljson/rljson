@@ -38,6 +38,13 @@ export interface Revision extends Json {
    * Can be used get all revisions of a specific component.
    */
   id?: string;
+
+  /**
+   * The optional version number of the successor, a whole number.
+   * Revisions without it stay valid. The order of versions is up to the
+   * reader.
+   */
+  version?: number;
 }
 
 /**
@@ -54,4 +61,12 @@ export const exampleRevision = (): Revision => ({
   predecessor: 'gZXFSlrl5QAs5hOVsq5sWB',
   successor: 'IqeoWJjZQNlr-NVk2QT15B',
   timestamp: 1743558427,
+});
+
+/**
+ * Example revision that carries a version number, for test purposes
+ */
+export const exampleRevisionWithVersion = (): Revision => ({
+  ...exampleRevision(),
+  version: 3,
 });
