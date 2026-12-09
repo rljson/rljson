@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+### `Revision.version`: the version number of a revision
+
+- **New optional field `version`** in `Revision`: a whole number that names
+  the version of the successor. Revisions without it stay valid, and a
+  revisions table that does not list the column is unchanged. The order of
+  versions is up to the reader; nothing in this package sorts by it.
+- **`exampleRevisionWithVersion()`**: an example revision that carries a
+  version.
+
+### `resolveLayer`: the assignments of a layer along its base chain
+
+- **`mergeLayer(base, row)`** merges a layer with the resolved assignments
+  of its base: `add` adds or overrides, the slice ids in `remove` are
+  dropped, keys starting with `_` are skipped.
+- **`resolveLayer(table, row)`** follows the `base` chain of a layer within
+  its table, as `resolveSliceIds` does for slice ids, and throws on a
+  missing base or a cycle.
+- **`Layer.remove`** stays a record slice id → component ref; its doc now
+  says what it means and how it differs from `SliceIds.remove`.
+
+## [0.0.92]
+
 ### `HistoryContext`: who caused a change
 
 - **New type `HistoryContext`**: free JSON that says who or what caused a
@@ -22,6 +44,8 @@
   to the short one.
 - **New optional field `ctx`** in `ConnectorPayload`: the `HistoryContext` of
   the announced change.
+
+## [0.0.91]
 
 ### `ConnectorPayload.holders`: which node holds which ref
 

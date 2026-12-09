@@ -6,7 +6,10 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { exampleRevision } from '../../src/content/revision';
+import {
+  exampleRevision,
+  exampleRevisionWithVersion,
+} from '../../src/content/revision';
 
 describe('Revision', () => {
   it('exampleRevision', () => {
@@ -16,6 +19,15 @@ describe('Revision', () => {
       predecessor: 'gZXFSlrl5QAs5hOVsq5sWB',
       successor: 'IqeoWJjZQNlr-NVk2QT15B',
       timestamp: 1743558427,
+    });
+  });
+
+  it('exampleRevisionWithVersion', () => {
+    const revision = exampleRevisionWithVersion();
+    expect(revision.version).toBe(3);
+    expect({ ...revision, version: undefined }).toEqual({
+      ...exampleRevision(),
+      version: undefined,
     });
   });
 });
