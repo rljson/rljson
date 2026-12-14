@@ -5,7 +5,7 @@
 // found in the LICENSE file in the root of this package.
 
 import { hip, hsh } from '@rljson/hash';
-import { Json } from '@rljson/json';
+import { Json, JsonValue } from '@rljson/json';
 
 import { describe, expect, it } from 'vitest';
 
@@ -563,6 +563,99 @@ describe('BaseValidator', async () => {
           });
           expect(validate(rljson)).toEqual({ hasErrors: false });
         });
+      });
+    });
+
+    describe('rootOrHeadTableRowsHaveNoId()', () => {
+      const create = (config: {
+        isHead: boolean;
+        isRoot: boolean;
+        addIdColumn?: boolean;
+        id?: JsonValue;
+      }) => {
+        const columns: ColumnCfg[] = [
+          {
+            key: 'name',
+            type: 'string',
+            titleLong: 'Name',
+            titleShort: 'Name',
+          },
+        ];
+        if (config.addIdColumn ?? true) {
+          columns.push({
+            key: 'id',
+            type: 'string',
+            titleLong: 'ID',
+            titleShort: 'ID',
+          });
+        }
+
+        const tableCfg = hip<TableCfg>({
+          key: 'tableOne',
+          type: 'components',
+          columns,
+          isHead: config.isHead,
+          isRoot: config.isRoot,
+          isShared: !config.isHead && !config.isRoot,
+        });
+
+        const row: Json = { name: 'item1' };
+        if (config.id !== undefined) {
+          row.id = config.id;
+        }
+
+        return hip({
+          tableOne: {
+            _type: 'components',
+            _tableCfg: tableCfg._hash as string,
+            _data: [row],
+          },
+          tableCfgs: { _type: 'tableCfgs', _data: [tableCfg] },
+        }) as any;
+      };
+
+      const expectRowWithoutId = (rljson: any) => {
+        const result = validate(rljson);
+        expect(result.hasErrors).toBe(true);
+        expect(result['rootOrHeadTableRowsHaveNoId']).toEqual({
+          error: 'Rows of root or head tables must have an id',
+          rows: [{ table: 'tableOne', row: rljson.tableOne._data[0]._hash }],
+        });
+      };
+
+      it('returns no error when the rows of a head table have an id', () => {
+        expect(
+          validate(create({ isHead: true, isRoot: false, id: 'a' })),
+        ).toEqual({
+          hasErrors: false,
+        });
+      });
+
+      it('returns an error for a row of a head table without an id', () => {
+        expectRowWithoutId(create({ isHead: true, isRoot: false }));
+      });
+
+      it('returns an error for a row of a root table without an id', () => {
+        expectRowWithoutId(create({ isHead: true, isRoot: true }));
+      });
+
+      it('returns an error for an id that is null or empty', () => {
+        expectRowWithoutId(create({ isHead: true, isRoot: false, id: null }));
+        expectRowWithoutId(create({ isHead: true, isRoot: false, id: '' }));
+      });
+
+      it('ignores the rows of shared tables', () => {
+        expect(validate(create({ isHead: false, isRoot: false }))).toEqual({
+          hasErrors: false,
+        });
+      });
+
+      it('leaves a table without an id column to rootOrHeadTableHasNoIdColumn', () => {
+        const result = validate(
+          create({ isHead: true, isRoot: false, addIdColumn: false }),
+        );
+        expect(result['rootOrHeadTableHasNoIdColumn']).toBeDefined();
+        expect(result['rootOrHeadTableRowsHaveNoId']).toBeUndefined();
       });
     });
 

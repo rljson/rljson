@@ -193,7 +193,10 @@ const errors = await validate.run(myRljsonData);
 // errors: { base: { hasErrors: false } }
 ```
 
-The `BaseValidator` checks all core rules. Custom validators can be added by
+The `BaseValidator` checks all core rules. Among them: a root or head table
+has an `id` column (`rootOrHeadTableHasNoIdColumn`), and each of its rows has
+an `id` that is not missing, `null` or empty (`rootOrHeadTableRowsHaveNoId`).
+Custom validators can be added by
 implementing the `Validator` interface.
 
 ## Edit Protocol

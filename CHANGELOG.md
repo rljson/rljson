@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Validation: rows of root and head tables need an id
+
+- **New error `rootOrHeadTableRowsHaveNoId`**: a row of a root or head table
+  whose `id` is missing, `null` or empty is reported with its table and
+  hash. It completes `rootOrHeadTableHasNoIdColumn`, which checks only that
+  the table definition has the column, as the doc of `TableCfg` asks.
+
 ### `Revision.version`: the version number of a revision
 
 - **New optional field `version`** in `Revision`: a whole number that names

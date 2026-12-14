@@ -38,6 +38,7 @@ export interface BaseErrors extends Errors {
   dataDoesNotMatchColumnConfig?: Json;
   tableTypesDoNotMatch?: Json;
   rootOrHeadTableHasNoIdColumn?: Json;
+  rootOrHeadTableRowsHaveNoId?: Json;
   tableCfgHasRootHeadSharedError?: Json;
 
   // Reference errors
@@ -120,6 +121,7 @@ class _BaseValidator {
       () => this._dataDoesNotMatchColumnConfig(),
       () => this._tableCfgHasRootHeadSharedError(),
       () => this._rootOrHeadTableHasNoIdColumn(),
+      () => this._rootOrHeadTableRowsHaveNoId(),
 
       // Check references
       () => this._refsNotFound(),
@@ -578,6 +580,41 @@ class _BaseValidator {
       this.errors.rootOrHeadTableHasNoIdColumn = {
         error: 'Root or head tables must have an id column',
         tables: rootOrHeadTablesWithoutIdColumns,
+      };
+    }
+  }
+
+  // ...........................................................................
+  private _rootOrHeadTableRowsHaveNoId(): void {
+    const rowsWithoutId: { table: string; row: string }[] = [];
+
+    for (const tableKey of this.tableKeys) {
+      const table = this.rljson[tableKey];
+      const cfgRef = table._tableCfg;
+      if (!cfgRef) {
+        continue;
+      }
+
+      // A table without an id column is reported by
+      // _rootOrHeadTableHasNoIdColumn already
+      const cfg = this.rljsonIndexed.tableCfgs._data[cfgRef]! as TableCfg;
+      const hasIdColumn = cfg.columns.some((column) => column.key === 'id');
+      if (!(cfg.isRoot || cfg.isHead) || !hasIdColumn) {
+        continue;
+      }
+
+      for (const row of table._data as Json[]) {
+        const id = row['id'];
+        if (id === undefined || id === null || id === '') {
+          rowsWithoutId.push({ table: tableKey, row: row['_hash'] as string });
+        }
+      }
+    }
+
+    if (rowsWithoutId.length > 0) {
+      this.errors.rootOrHeadTableRowsHaveNoId = {
+        error: 'Rows of root or head tables must have an id',
+        rows: rowsWithoutId,
       };
     }
   }
