@@ -5,7 +5,7 @@
 // found in the LICENSE file in the root of this package.
 
 import { ComponentRef } from '../content/components.ts';
-import { Layer, LayersTable } from '../content/layer.ts';
+import { isSliceIdKey, Layer, LayersTable } from '../content/layer.ts';
 import { SliceId } from '../typedefs.ts';
 
 import { rowOf } from './ref.ts';
@@ -20,8 +20,9 @@ export type LayerAssignments = Record<SliceId, ComponentRef>;
  *
  * Starts with the assignments of the base, applies `add`, which adds or
  * overrides assignments, and drops the slice ids named in `remove`. A slice
- * id the row adds and removes is dropped, as in `mergeSliceIds`. Keys
- * starting with `_`, such as `_hash`, are no slice ids and are skipped.
+ * id the row adds and removes is dropped, as in `mergeSliceIds`. The key
+ * `_hash` is no slice id and is skipped; slice ids that start with `_` are
+ * kept.
  * @param base - The resolved assignments of `row.base`, or an empty record without a base
  * @param row - The layer
  * @returns The assignments of the layer
@@ -32,7 +33,7 @@ export const mergeLayer = (
 ): LayerAssignments => {
   const result = new Map<SliceId, ComponentRef>(Object.entries(base));
   for (const [sliceId, componentRef] of Object.entries(row.add)) {
-    if (sliceId.startsWith('_')) continue;
+    if (!isSliceIdKey(sliceId)) continue;
     result.set(sliceId, componentRef);
   }
   for (const sliceId of Object.keys(row.remove ?? {})) {

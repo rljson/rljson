@@ -10,8 +10,8 @@ import { Json, jsonValueMatchesType, jsonValueTypes } from '@rljson/json';
 import { BuffetsTable } from '../content/buffet.ts';
 import { CakesTable } from '../content/cake.ts';
 import { ComponentRef } from '../content/components.ts';
-import { LayersTable } from '../content/layer.ts';
-import { SliceIds } from '../content/slice-ids.ts';
+import { isSliceIdKey, LayersTable } from '../content/layer.ts';
+import { SliceIds, SliceIdsTable } from '../content/slice-ids.ts';
 import { ColumnCfg, TableCfg, TablesCfgTable } from '../content/table-cfg.ts';
 import { TreesTable } from '../content/tree.ts';
 import { RljsonIndexed, rljsonIndexed } from '../rljson-indexed.ts';
@@ -50,6 +50,7 @@ export interface BaseErrors extends Errors {
   treeIsNotParentButHasChildren?: Json;
 
   // Layer errors
+  sliceIdsNamedHash?: Json;
   layerBasesNotFound?: Json;
   layerSliceIdsGivenButNoTable?: Json;
   layerSliceIdsTableNotFound?: Json;
@@ -130,6 +131,9 @@ class _BaseValidator {
       () => this._treeChildNodesNotFound(),
       () => this._treeDuplicateNodeIdsAsSibling(),
       () => this._treeIsNotParentButHasChildren(),
+
+      // Check slice ids
+      () => this._sliceIdsNamedHash(),
 
       // Check layers
       () => this._layerBasesNotFound(),
@@ -859,6 +863,34 @@ class _BaseValidator {
   }
 
   // ...........................................................................
+  private _sliceIdsNamedHash(): void {
+    const rows: { sliceIdsTable: string; brokenRow: string }[] = [];
+
+    iterateTablesSync(this.rljson, (tableKey, table) => {
+      if (table._type !== 'sliceIds') {
+        return;
+      }
+
+      for (const row of (table as SliceIdsTable)._data) {
+        const named = [...row.add, ...(row.remove ?? [])];
+        if (named.some((sliceId) => !isSliceIdKey(sliceId))) {
+          rows.push({
+            sliceIdsTable: tableKey,
+            brokenRow: row._hash as string,
+          });
+        }
+      }
+    });
+
+    if (rows.length > 0) {
+      this.errors.sliceIdsNamedHash = {
+        error:
+          'Slice ids must not be named _hash: layers use _hash for their own hash',
+        rows,
+      };
+    }
+  }
+
   private _layerBasesNotFound(): void {
     const brokenLayers: any[] = [];
 
@@ -980,7 +1012,7 @@ class _BaseValidator {
 
         const assignments = layer.add;
         for (const sliceId in assignments) {
-          if (sliceId.startsWith('_')) {
+          if (!isSliceIdKey(sliceId)) {
             continue;
           }
 

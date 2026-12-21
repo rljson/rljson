@@ -72,6 +72,17 @@ describe('mergeLayer(base, row)', () => {
       ex30: 'p3',
     });
   });
+
+  it('keeps slice ids that start with _', () => {
+    const row = hip<Layer>(layer({ add: { _polo: 'p1', golf: 'p2' } }));
+    expect(mergeLayer({}, row)).toEqual({ _polo: 'p1', golf: 'p2' });
+    expect(
+      mergeLayer(
+        { _polo: 'p1', golf: 'p2' },
+        layer({ remove: { _polo: 'p1' } }),
+      ),
+    ).toEqual({ golf: 'p2' });
+  });
 });
 
 describe('resolveLayer(table, row)', () => {

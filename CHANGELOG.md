@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Slice ids that start with `_`
+
+- **New `isSliceIdKey(key)`**: whether a key of `add` or `remove` of a
+  layer names a slice id. Only `_hash` does not; a slice id may start with
+  `_`, as a hashed id can.
+- `mergeLayer` and `resolveLayer` keep such slice ids; before, every key
+  starting with `_` was skipped and the layer lost its assignment.
+- The validator checks their components too
+  (`layerComponentAssignmentsNotFound`).
+- **New error `sliceIdsNamedHash`**: a slice ids row that adds or removes
+  a slice id named `_hash`, which a layer could not tell from its own hash.
+
 ### Validation: rows of root and head tables need an id
 
 - **New error `rootOrHeadTableRowsHaveNoId`**: a row of a root or head table

@@ -118,6 +118,11 @@ import { Layer, LayersTable } from '@rljson/rljson';
 A layer references a `componentsTable` and a `sliceIdsTable`, then maps each
 slice ID to a component hash in its `add` block.
 
+Hashing puts `_hash` into `add` and `remove` as well. Every other key is a
+slice ID, also one that starts with `_`; `isSliceIdKey(key)` tells them
+apart. A slice ID must therefore not be named `_hash`: the validator reports
+it as `sliceIdsNamedHash`.
+
 ### Cakes
 
 A `Cake` is a stack of layers sharing the same slice IDs. Each layer assigns

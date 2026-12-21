@@ -1240,6 +1240,93 @@ describe('BaseValidator', async () => {
       });
     });
 
+    describe('slice ids that start with _', () => {
+      /**
+       * A small catalog whose second slice id starts with _
+       * @param assigned - The component the layer assigns to it
+       * @returns The data
+       */
+      const underscoreCatalog = (assigned?: string) => {
+        const sliceIds = hip<any>({
+          _type: 'sliceIds',
+          _data: [{ add: ['id0', '_id1'] }],
+        });
+        const components = hip<any>({
+          _type: 'components',
+          _data: [{ a: '0' }, { a: '1' }],
+        });
+        const layers = hip<any>({
+          _type: 'layers',
+          _data: [
+            {
+              sliceIdsTable: 'sliceIds',
+              sliceIdsTableRow: sliceIds._data[0]._hash,
+              componentsTable: 'components',
+              add: {
+                id0: components._data[0]._hash,
+                _id1: assigned ?? components._data[1]._hash,
+              },
+            },
+          ],
+        });
+        return { sliceIds, components, abLayers: layers };
+      };
+
+      it('accepts a layer that assigns them', () => {
+        expect(validate(underscoreCatalog())).toEqual({ hasErrors: false });
+      });
+
+      it('reports a component of theirs that is missing', () => {
+        const rljson = underscoreCatalog('MISSING');
+        expect(validate(rljson)).toEqual({
+          layerComponentAssignmentsNotFound: {
+            brokenAssignments: [
+              {
+                brokenAssignment: '_id1',
+                brokenLayer: rljson.abLayers._data[0]._hash,
+                layersTable: 'abLayers',
+                missingComponent: 'MISSING',
+                referencedComponentTable: 'components',
+              },
+            ],
+            error: 'Layer component assignments are broken',
+          },
+          hasErrors: true,
+        });
+      });
+    });
+
+    describe('sliceIdsNamedHash', () => {
+      it('reports a slice id named _hash', () => {
+        const rljson = {
+          sliceIds: hip<any>({
+            _type: 'sliceIds',
+            _data: [
+              { add: ['id0', '_hash'] },
+              { add: ['id1'], remove: ['_hash'] },
+            ],
+          }),
+        };
+        expect(validate(rljson)).toEqual({
+          sliceIdsNamedHash: {
+            error:
+              'Slice ids must not be named _hash: layers use _hash for their own hash',
+            rows: [
+              {
+                sliceIdsTable: 'sliceIds',
+                brokenRow: rljson.sliceIds._data[0]._hash,
+              },
+              {
+                sliceIdsTable: 'sliceIds',
+                brokenRow: rljson.sliceIds._data[1]._hash,
+              },
+            ],
+          },
+          hasErrors: true,
+        });
+      });
+    });
+
     describe('layerAssignmentsDoNotMatchSliceIds', () => {
       it('returns no errors when all assignments match', () => {
         expect(validate(Example.ok.complete())).toEqual({

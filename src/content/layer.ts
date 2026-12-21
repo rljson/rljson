@@ -14,7 +14,6 @@ import { ComponentRef } from './components.ts';
 import { SliceIdsRef } from './slice-ids.ts';
 import { TableCfg } from './table-cfg.ts';
 
-
 // .............................................................................
 /**
  * A LayerRef is a hash pointing to a layer
@@ -64,6 +63,16 @@ export interface Layer extends Json {
    */
   remove?: Record<SliceId, ComponentRef>;
 }
+
+// .............................................................................
+/**
+ * Whether a key of `add` or `remove` of a layer names a slice id. Hashing
+ * puts `_hash` into these records; every other key is a slice id, also one
+ * that starts with `_`.
+ * @param key - A key of `add` or `remove`
+ * @returns False for `_hash`, true for every other key
+ */
+export const isSliceIdKey = (key: string): boolean => key !== '_hash';
 
 // .............................................................................
 /**
