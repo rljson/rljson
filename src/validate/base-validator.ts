@@ -8,7 +8,7 @@ import { hsh } from '@rljson/hash';
 import { Json, jsonValueMatchesType, jsonValueTypes } from '@rljson/json';
 
 import { BuffetsTable } from '../content/buffet.ts';
-import { CakesTable } from '../content/cake.ts';
+import { CakeReference, CakesTable } from '../content/cake.ts';
 import { ComponentRef } from '../content/components.ts';
 import { isSliceIdKey, LayersTable } from '../content/layer.ts';
 import { SliceIds, SliceIdsTable } from '../content/slice-ids.ts';
@@ -513,6 +513,13 @@ class _BaseValidator {
         continue;
       }
       const cfg = this.rljsonIndexed.tableCfgs._data[cfgRef]! as TableCfg;
+
+      // An insert history logs the inserts into another table and holds no
+      // content of its own: its table config sets none of the flags.
+      if (cfg.type === 'insertHistory') {
+        continue;
+      }
+
       const { isRoot, isHead, isShared } = cfg;
       if (isShared && (isRoot || isHead)) {
         inconsistentTableCfgs.push({
@@ -694,10 +701,15 @@ class _BaseValidator {
             // Get the target table key
             const targetTableKey = columnCfg.ref.tableKey;
 
-            // Collect the Refs itself
+            // Collect the Refs itself. A cake reference carries its ref in
+            // `ref`, next to the slice ids it uses.
             const targetRefs = (
-              Array.isArray(row[columnKey]) ? row[columnKey] : [row[columnKey]]
-            ) as ComponentRef[];
+              (Array.isArray(row[columnKey])
+                ? row[columnKey]
+                : [row[columnKey]]) as (ComponentRef | CakeReference)[]
+            ).map((ref) =>
+              ref !== null && typeof ref === 'object' ? ref.ref : ref,
+            );
 
             for (const targetRef of targetRefs) {
               // If table is not found, write an error and continue

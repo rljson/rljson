@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Validation: insert histories and cake references
+
+- The rule on `isRoot`, `isHead` and `isShared`
+  (`tableCfgHasRootHeadSharedError`) skips insert history tables: their
+  config, made by `createInsertHistoryTableCfg`, sets none of the flags.
+- `refsNotFound` reads the ref of a `CakeReference` (`{ ref, sliceIds }`).
+  Before, such a reference was looked up as a hash and reported missing.
+
 ### Slice ids that start with `_`
 
 - **New `isSliceIdKey(key)`**: whether a key of `add` or `remove` of a

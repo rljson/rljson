@@ -9,10 +9,11 @@ import { Json, JsonValue } from '@rljson/json';
 
 import { describe, expect, it } from 'vitest';
 
-import { CakesTable } from '../../src/content/cake.ts';
+import { CakesTable, createCakeTableCfg } from '../../src/content/cake.ts';
 import { Layer, LayersTable } from '../../src/content/layer.ts';
 import { ColumnCfg, TableCfg } from '../../src/content/table-cfg.ts';
 import { Example } from '../../src/example.ts';
+import { createInsertHistoryTableCfg } from '../../src/insertHistory/insertHistory.ts';
 import { Rljson, RljsonPrivate } from '../../src/rljson.ts';
 import {
   BaseValidator,
@@ -537,6 +538,21 @@ describe('BaseValidator', async () => {
       });
 
       describe('returns no errors', () => {
+        it('for an insert history table, whose table config sets no flag', () => {
+          const tableCfg = hip<TableCfg>(
+            createInsertHistoryTableCfg(createCakeTableCfg('cakes')),
+          );
+          const rljson = {
+            cakesInsertHistory: {
+              _type: 'insertHistory',
+              _tableCfg: tableCfg._hash as string,
+              _data: [],
+            },
+            tableCfgs: { _type: 'tableCfgs', _data: [tableCfg] },
+          };
+          expect(validate(rljson as any)).toEqual({ hasErrors: false });
+        });
+
         it('when isRoot is true + isHead is true and isShared is false', () => {
           const rljson = create({
             isRoot: true,
@@ -1038,6 +1054,64 @@ describe('BaseValidator', async () => {
       it('returns no errors when multiple refs are found', () => {
         expect(validate(Example.ok.multiRef())).toEqual({
           hasErrors: false,
+        });
+      });
+
+      describe('given as cake references', () => {
+        // tableB refers to the rows of tableA with { ref, sliceIds }
+        const withCakeReferences = (refs: (string | undefined)[]) => {
+          const rljson = Example.ok.multiRef() as any;
+          const row = rljson.tableB._data[0];
+          const hashes = row.propertyAFromTableA as string[];
+          rljson.tableB = hip(
+            {
+              ...rljson.tableB,
+              _hash: '',
+              _data: [
+                {
+                  propertyAFromTableA: hashes.map((hash, i) => ({
+                    ref: refs[i] ?? hash,
+                    sliceIds: ['slice0'],
+                  })),
+                },
+              ],
+            },
+            { updateExistingHashes: true, throwOnWrongHashes: false },
+          );
+          return rljson as Rljson;
+        };
+
+        it('returns no errors when the refs are found', () => {
+          expect(validate(withCakeReferences([]))).toEqual({
+            hasErrors: false,
+          });
+        });
+
+        it('reports a null ref as not found', () => {
+          const rljson = Example.ok.singleRef() as any;
+          const row = rljson.tableB._data[0];
+          const [key] = Object.keys(row).filter((k) => !k.startsWith('_'));
+          rljson.tableB = hip(
+            { ...rljson.tableB, _hash: '', _data: [{ [key]: null }] },
+            { updateExistingHashes: true, throwOnWrongHashes: false },
+          );
+          const errors = validate(rljson) as any;
+          expect(errors.refsNotFound.missingRefs[0].targetItemHash).toBeNull();
+        });
+
+        it('reports the ref of a cake reference that is not found', () => {
+          const rljson = withCakeReferences(['MISSINGREF']);
+          const errors = validate(rljson) as any;
+          expect(errors.refsNotFound.missingRefs).toEqual([
+            {
+              error: 'Table "tableA" has no item with hash "MISSINGREF"',
+              sourceItemHash: (rljson as any).tableB._data[0]._hash,
+              sourceKey: 'propertyAFromTableA',
+              targetItemHash: 'MISSINGREF',
+              sourceTable: 'tableB',
+              targetTable: 'tableA',
+            },
+          ]);
         });
       });
 
