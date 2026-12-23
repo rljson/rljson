@@ -280,11 +280,10 @@ following `SliceIds` define a set of three slice IDs:
     "_data": [
       {
         "add": ["slice0", "slice1"],
-        "remove": [],
-        "_hash": "wyYfK5E4ArrMKQ_zvi2-EE"
+        "_hash": "Ko990SJfgPJvNGxC63CRf7"
       }
     ],
-    "_hash": "cnGg1WO4AHE2QX2CO2_aQL"
+    "_hash": "zluBSFVXfU5hr8WITPmDFk"
   }
 }
 ```
@@ -298,11 +297,10 @@ Derived `SliceIds` can be created by modifying an existing set:
     "_data": [
       {
         "add": ["slice0", "slice1"],
-        "remove": [],
-        "_hash": "wyYfK5E4ArrMKQ_zvi2-EE"
+        "_hash": "Ko990SJfgPJvNGxC63CRf7"
       },
       {
-        "base": "wyYfK5E4ArrMKQ_zvi2-EE", // Hash of first id set
+        "base": "Ko990SJfgPJvNGxC63CRf7", // Hash of first id set
         "add": ["slice2"],
         "remove": ["slice0"]
       }
@@ -314,11 +312,10 @@ Derived `SliceIds` can be created by modifying an existing set:
     "_data": [
       {
         "add": ["flour"],
-        "remove": [],
-        "_hash": "UNxHIyPK7AACyUsbISW7bp"
+        "_hash": "PkhmVS6-Qh4kStahvWGj9Y"
       }
     ],
-    "_hash": "c1w4IVG4J4JANpcTu8p7Jd"
+    "_hash": "wfrIc-weVVwv7J7iW8-9Yy"
   }
 }
 ```
@@ -336,15 +333,15 @@ Layers assign components to slices.
         "id": "tastyCake",
         "componentsTable": "recipeIngredients",
         "sliceIdsTable": "ingredientTypes",
-        "sliceIdsTableRow": "UNxHIyPK7AACyUsbISW7bp",
+        "sliceIdsTableRow": "PkhmVS6-Qh4kStahvWGj9Y",
         "add": {
           "flour": "4coxp7hPCsH7hSnAVeUVZj",
           "_hash": "5LxOnZOPBtIqV3PlOC_ulB"
         },
-        "_hash": "NOVdgwVKlShXT1FTLaLrqK"
+        "_hash": "gmYBUxMT2yV99NVin_yFoA"
       }
     ],
-    "_hash": "FFblMN2aS4hPtJKPTMspXl"
+    "_hash": "SGU9pdgarFGYiUBfMlZkLk"
   }
 }
 ```
@@ -363,15 +360,15 @@ Each layer assigns different components to slices.
       {
         "id": "cake1",
         "sliceIdsTable": "slices",
-        "sliceIdsRow": "wyYfK5E4ArrMKQ_zvi2-EE",
+        "sliceIdsRow": "Ko990SJfgPJvNGxC63CRf7",
         "layers": {
-          "recipeLayers": "PZhgu3fmAtLceImvnW7fTj",
-          "_hash": "fudiDz_SXuMQbcqmAd-JOp"
+          "recipeLayers": "y6gcOEN1hjGRBs23u24BXw",
+          "_hash": "9J2E1Fx_NZbd_DNjR-dXvz"
         },
-        "_hash": "Mge0ULLEbsemMq1ndUNZ6b"
+        "_hash": "4qHGZMJBAF2ngTT6hn6zU7"
       }
     ],
-    "_hash": "NeM6k972PwtYT8uXM9w27T"
+    "_hash": "ySpQgLD0BgJvj_rxs0oWve"
   }
 }
 ```
@@ -391,14 +388,14 @@ such as cakes, layers, or components:
         "items": [
           {
             "table": "cakes",
-            "ref": "Mge0ULLEbsemMq1ndUNZ6b",
-            "_hash": "VC_7itbevmNKG3Rc4XWyJz"
+            "ref": "4qHGZMJBAF2ngTT6hn6zU7",
+            "_hash": "BmC5zMphvl-hqPwzVA6HoM"
           }
         ],
-        "_hash": "G7ZX04bp0TdBG9fHDR7Sgu"
+        "_hash": "9hDwhTSsTzRdOSjZxhm6am"
       }
     ],
-    "_hash": "0RyzLpZX1Nkfxej2WgXbEF"
+    "_hash": "BQ_l6zJbJaXbgTWYxb41Bj"
   }
 }
 ```

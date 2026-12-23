@@ -1370,6 +1370,290 @@ describe('BaseValidator', async () => {
       });
     });
 
+    describe('one form for add and remove', () => {
+      // Two years of a catalog: `rows` and `layers` follow the first year
+      const catalog = (years: {
+        row?: (base: string) => Json;
+        layer?: (refs: {
+          base: string;
+          sliceIdsRow: string;
+          components: string[];
+        }) => Json;
+      }) => {
+        const components = hip<any>({
+          _type: 'components',
+          _data: [{ a: '0' }, { a: '1' }],
+        });
+        const refs = components._data.map((c: any) => c._hash);
+
+        const first = hsh({ add: ['id0', 'id1'] }) as any;
+        const sliceIds = hip<any>({
+          _type: 'sliceIds',
+          _data: [first, ...(years.row ? [years.row(first._hash)] : [])],
+        });
+        const sliceIdsRow = sliceIds._data[sliceIds._data.length - 1]._hash;
+
+        const common = {
+          sliceIdsTable: 'sliceIds',
+          componentsTable: 'components',
+        };
+        const firstLayer = hsh({
+          ...common,
+          sliceIdsTableRow: first._hash,
+          add: { id0: refs[0], id1: refs[0] },
+        }) as any;
+        const layers = hip<any>({
+          _type: 'layers',
+          _data: [
+            firstLayer,
+            ...(years.layer
+              ? [
+                  {
+                    ...common,
+                    sliceIdsTableRow: sliceIdsRow,
+                    ...years.layer({
+                      base: firstLayer._hash,
+                      sliceIdsRow,
+                      components: refs,
+                    }),
+                  },
+                ]
+              : []),
+          ],
+        });
+        return { sliceIds, components, abLayers: layers } as any;
+      };
+
+      const ok = { hasErrors: false };
+
+      it('accepts rows that leave out an empty remove', () => {
+        expect(
+          validate(
+            catalog({
+              row: (base) => ({ base, add: ['id2'] }),
+              layer: ({ base, components }) => ({
+                base,
+                add: { id2: components[1] },
+              }),
+            }),
+          ),
+        ).toEqual(ok);
+      });
+
+      it('accepts an empty add beside a filled remove', () => {
+        expect(
+          validate(
+            catalog({
+              row: (base) => ({ base, add: [], remove: ['id1'] }),
+              layer: ({ base, components }) => ({
+                base,
+                add: {},
+                remove: { id1: components[0] },
+              }),
+            }),
+          ),
+        ).toEqual(ok);
+      });
+
+      it('accepts an empty first set', () => {
+        const sliceIds = hip<any>({ _type: 'sliceIds', _data: [{ add: [] }] });
+        expect(validate({ sliceIds })).toEqual(ok);
+      });
+
+      it('accepts a remove that is null, as a store returns it', () => {
+        const sliceIds = hip<any>({
+          _type: 'sliceIds',
+          _data: [{ base: null, add: ['id0'], remove: null }],
+        });
+        expect(validate({ sliceIds })).toEqual(ok);
+      });
+
+      it('reports an empty remove of slice ids and layers', () => {
+        const rljson = catalog({
+          row: (base) => ({ base, add: ['id2'], remove: [] }),
+          layer: ({ base, components }) => ({
+            base,
+            add: { id2: components[1] },
+            remove: {},
+          }),
+        });
+        // Hashing wrote _hash into the empty remove of the layer
+        expect(Object.keys(rljson.abLayers._data[1].remove)).toEqual(['_hash']);
+        expect(validate(rljson)).toEqual({
+          hasErrors: true,
+          removeIsEmpty: {
+            error: 'Rows that remove nothing must leave out "remove"',
+            rows: [
+              {
+                table: 'sliceIds',
+                brokenRow: rljson.sliceIds._data[1]._hash,
+              },
+              {
+                table: 'abLayers',
+                brokenRow: rljson.abLayers._data[1]._hash,
+              },
+            ],
+          },
+        });
+      });
+
+      it('reports an empty remove also when the base is not in the data', () => {
+        const sliceIds = hip<any>({
+          _type: 'sliceIds',
+          _data: [{ base: 'MISSING', add: ['id0'], remove: [] }],
+        });
+        const abLayers = hip<any>({
+          _type: 'layers',
+          _data: [
+            {
+              base: 'MISSING',
+              sliceIdsTable: 'sliceIds',
+              sliceIdsTableRow: 'MISSING',
+              componentsTable: 'components',
+              add: { id0: 'MISSING' },
+              remove: {},
+            },
+          ],
+        });
+        const errors = validate({ sliceIds, abLayers }) as any;
+        expect(Object.keys(errors)).toEqual(['hasErrors', 'removeIsEmpty']);
+        expect(errors.removeIsEmpty.rows).toHaveLength(2);
+      });
+
+      it('reports derived slice ids that change nothing', () => {
+        const rljson = catalog({ row: (base) => ({ base, add: [] }) });
+        const [first, second] = rljson.sliceIds._data;
+        expect(validate(rljson)).toEqual({
+          hasErrors: true,
+          derivedRowChangesNothing: {
+            error:
+              'Rows with a base must add or remove something, or the base is used',
+            rows: [
+              {
+                table: 'sliceIds',
+                brokenRow: second._hash,
+                base: first._hash,
+              },
+            ],
+          },
+        });
+      });
+
+      it('reports a derived layer that changes nothing', () => {
+        const rljson = catalog({ layer: ({ base }) => ({ base, add: {} }) });
+        const [first, second] = rljson.abLayers._data;
+        expect((validate(rljson) as any).derivedRowChangesNothing.rows).toEqual(
+          [
+            {
+              table: 'abLayers',
+              brokenRow: second._hash,
+              base: first._hash,
+            },
+          ],
+        );
+      });
+
+      it('accepts a layer without changes on another slice ids row', () => {
+        expect(
+          validate(
+            catalog({
+              // id1 is removed from the set, but id0 and id1 stay assigned
+              row: (base) => ({ base, add: [], remove: ['id1'] }),
+              layer: ({ base }) => ({ base, add: {} }),
+            }),
+          ),
+        ).toEqual(ok);
+      });
+
+      it('cannot tell when the base layer is not in the data', () => {
+        const rljson = catalog({
+          layer: () => ({ base: 'MISSING', add: {} }),
+        });
+        expect(Object.keys(validate(rljson))).toEqual([
+          'hasErrors',
+          'layerBasesNotFound',
+        ]);
+      });
+    });
+
+    describe('assignments a layer inherits', () => {
+      const catalog = (derived: (components: string[]) => Json) => {
+        const components = hip<any>({
+          _type: 'components',
+          _data: [{ a: '0' }, { a: '1' }],
+        });
+        const refs = components._data.map((c: any) => c._hash);
+        const sliceIds = hip<any>({
+          _type: 'sliceIds',
+          _data: [{ add: ['id0', 'toString'] }],
+        });
+        const common = {
+          sliceIdsTable: 'sliceIds',
+          sliceIdsTableRow: sliceIds._data[0]._hash,
+          componentsTable: 'components',
+        };
+        const base = hsh({
+          ...common,
+          add: { id0: refs[0], toString: refs[0] },
+        } as any) as any;
+        const abLayers = hip<any>({
+          _type: 'layers',
+          _data: [base, { ...common, base: base._hash, ...derived(refs) }],
+        });
+        return { components, sliceIds, abLayers };
+      };
+
+      it('accepts a layer that changes one assignment of its base', () => {
+        expect(
+          validate(catalog((refs) => ({ add: { id0: refs[1] } }))),
+        ).toEqual({ hasErrors: false });
+      });
+
+      it('reports a slice id the layer drops from its base', () => {
+        const rljson = catalog((refs) => ({
+          add: { id0: refs[1] },
+          remove: { toString: refs[0] },
+        }));
+        expect(validate(rljson)).toEqual({
+          hasErrors: true,
+          layerAssignmentsDoNotMatchSliceIds: {
+            error: 'Layers have missing assignments',
+            layers: [
+              {
+                brokenLayer: rljson.abLayers._data[1]._hash,
+                layersTable: 'abLayers',
+                unassignedSliceIds: ['toString'],
+              },
+            ],
+          },
+        });
+      });
+
+      it('does not take an inherited member for an assignment', () => {
+        const rljson = catalog(() => ({
+          base: undefined,
+          add: { id0: 'x' },
+        })) as any;
+        const ref = rljson.components._data[0]._hash;
+        const [layer] = hip<any>({
+          _type: 'layers',
+          _data: [
+            {
+              sliceIdsTable: 'sliceIds',
+              sliceIdsTableRow: rljson.sliceIds._data[0]._hash,
+              componentsTable: 'components',
+              add: { id0: ref },
+            },
+          ],
+        })._data;
+        rljson.abLayers = hip<any>({ _type: 'layers', _data: [layer] });
+        expect(
+          (validate(rljson) as any).layerAssignmentsDoNotMatchSliceIds.layers[0]
+            .unassignedSliceIds,
+        ).toEqual(['toString']);
+      });
+    });
+
     describe('sliceIdsNamedHash', () => {
       it('reports a slice id named _hash', () => {
         const rljson = {
@@ -1411,6 +1695,8 @@ describe('BaseValidator', async () => {
       it('returns an error when the assignments do not match', () => {
         const rljson = Example.ok.complete();
         const layer = rljson.abLayers._data[1] as Layer;
+        // Without a base, the layer inherits nothing
+        delete layer.base;
         delete layer.add.id0;
         delete layer.add.id1;
         hip(rljson, {

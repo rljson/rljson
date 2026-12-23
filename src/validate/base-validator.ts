@@ -10,7 +10,7 @@ import { Json, jsonValueMatchesType, jsonValueTypes } from '@rljson/json';
 import { BuffetsTable } from '../content/buffet.ts';
 import { CakeReference, CakesTable } from '../content/cake.ts';
 import { ComponentRef } from '../content/components.ts';
-import { isSliceIdKey, LayersTable } from '../content/layer.ts';
+import { isSliceIdKey, Layer, LayersTable } from '../content/layer.ts';
 import { SliceIds, SliceIdsTable } from '../content/slice-ids.ts';
 import { ColumnCfg, TableCfg, TablesCfgTable } from '../content/table-cfg.ts';
 import { TreesTable } from '../content/tree.ts';
@@ -41,6 +41,10 @@ export interface BaseErrors extends Errors {
   rootOrHeadTableRowsHaveNoId?: Json;
   tableCfgHasRootHeadSharedError?: Json;
 
+  // Slice ids and layer form errors
+  removeIsEmpty?: Json;
+  derivedRowChangesNothing?: Json;
+
   // Reference errors
   refsNotFound?: Json;
 
@@ -70,6 +74,50 @@ export interface BaseErrors extends Errors {
   buffetReferencedTablesNotFound?: Json;
   buffetReferencedItemsNotFound?: Json;
 }
+
+// .............................................................................
+/**
+ * Whether `add` or `remove` of a slice ids row or a layer names no slice id.
+ * @param set - The list of slice ids or the record of assignments
+ * @returns True when it is empty; the hash of a record does not count
+ */
+const isEmptySet = (set: SliceIds['add'] | Layer['add']): boolean =>
+  Array.isArray(set)
+    ? set.length === 0
+    : !Object.keys(set).some((key) => isSliceIdKey(key));
+
+// .............................................................................
+/**
+ * Whether an object has a key itself. A slice id can be named like a member
+ * every object inherits, e.g. `toString`.
+ * @param object - The object
+ * @param key - The key
+ * @returns True when the key is its own
+ */
+const hasKey = (object: object, key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(object, key);
+
+// .............................................................................
+/**
+ * Whether a layer or one of its bases assigns a component to a slice id.
+ * @param layers - The layers of the table by hash, with all bases
+ * @param layer - The layer
+ * @param sliceId - The slice id
+ * @returns True when the resolved layer assigns the slice id
+ */
+const isAssigned = (
+  layers: Record<string, unknown>,
+  layer: Layer,
+  sliceId: string,
+): boolean => {
+  let current: Layer | undefined = layer;
+  while (current) {
+    if (current.remove && hasKey(current.remove, sliceId)) return false;
+    if (hasKey(current.add, sliceId)) return true;
+    current = current.base ? (layers[current.base] as Layer) : undefined;
+  }
+  return false;
+};
 
 // .............................................................................
 export class BaseValidator implements Validator {
@@ -123,6 +171,11 @@ class _BaseValidator {
       () => this._tableCfgHasRootHeadSharedError(),
       () => this._rootOrHeadTableHasNoIdColumn(),
       () => this._rootOrHeadTableRowsHaveNoId(),
+
+      // Check the form of slice ids and layers. An import ignores missing
+      // references, and the first error ends the checks: these come before.
+      () => this._removeIsEmpty(),
+      () => this._derivedRowChangesNothing(),
 
       // Check references
       () => this._refsNotFound(),
@@ -654,6 +707,74 @@ class _BaseValidator {
   }
 
   // ...........................................................................
+  private _removeIsEmpty(): void {
+    const rows: { table: string; brokenRow: string }[] = [];
+
+    iterateTablesSync(this.rljson, (tableKey, table) => {
+      if (table._type !== 'sliceIds' && table._type !== 'layers') {
+        return;
+      }
+
+      for (const row of (table as SliceIdsTable | LayersTable)._data) {
+        if (row.remove && isEmptySet(row.remove)) {
+          rows.push({ table: tableKey, brokenRow: row._hash as string });
+        }
+      }
+    });
+
+    if (rows.length > 0) {
+      this.errors.removeIsEmpty = {
+        error: 'Rows that remove nothing must leave out "remove"',
+        rows,
+      };
+    }
+  }
+
+  // ...........................................................................
+  private _derivedRowChangesNothing(): void {
+    const rows: { table: string; brokenRow: string; base: string }[] = [];
+
+    iterateTablesSync(this.rljson, (tableKey, table) => {
+      if (table._type !== 'sliceIds' && table._type !== 'layers') {
+        return;
+      }
+
+      for (const row of (table as SliceIdsTable | LayersTable)._data) {
+        if (!row.base || row.remove || !isEmptySet(row.add)) {
+          continue;
+        }
+
+        // A layer without changes is right when its slice ids row is new. That
+        // can only be told when the base is in the data.
+        if (table._type === 'layers') {
+          const layer = row as Layer;
+          const base = this.rljsonIndexed[tableKey]._data[row.base] as Layer;
+          if (
+            base?.sliceIdsTable !== layer.sliceIdsTable ||
+            base.sliceIdsTableRow !== layer.sliceIdsTableRow
+          ) {
+            continue;
+          }
+        }
+
+        rows.push({
+          table: tableKey,
+          brokenRow: row._hash as string,
+          base: row.base,
+        });
+      }
+    });
+
+    if (rows.length > 0) {
+      this.errors.derivedRowChangesNothing = {
+        error:
+          'Rows with a base must add or remove something, or the base is used',
+        rows,
+      };
+    }
+  }
+
+  // ...........................................................................
   private _refsNotFound(): void {
     // Define a result object
     const missingRefs: {
@@ -1077,14 +1198,11 @@ class _BaseValidator {
         ] as SliceIds;
         const sliceIds = sliceIdsRow.add;
 
-        const sliceIdsInLayer = Object.keys(layer.add);
-        const unassignedSliceIds: string[] = [];
-
-        for (const expectedSliceId of sliceIds) {
-          if (sliceIdsInLayer.indexOf(expectedSliceId) === -1) {
-            unassignedSliceIds.push(expectedSliceId);
-          }
-        }
+        // A layer inherits the assignments of its base
+        const layersIndexed = this.rljsonIndexed[tableKey]._data;
+        const unassignedSliceIds = sliceIds.filter(
+          (sliceId) => !isAssigned(layersIndexed, layer, sliceId),
+        );
 
         if (unassignedSliceIds.length) {
           layersWithMissingAssignments.push({

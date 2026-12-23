@@ -51,6 +51,7 @@ export interface Layer extends Json {
    *
    * If base is defined this will add
    * or override assignments of the base layer.
+   * Always there, also when it is empty.
    */
   add: Record<SliceId, ComponentRef>;
 
@@ -60,6 +61,10 @@ export interface Layer extends Json {
    *
    * Unlike `SliceIds.remove`, which is a list of slice ids, this is a record.
    * `resolveLayer` resolves a chain of layers.
+   *
+   * Left out when nothing is removed: an empty record would give the same
+   * layer another hash. A layer that neither adds nor removes anything, on
+   * the slice ids row of its base, is not written; the base is used again.
    */
   remove?: Record<SliceId, ComponentRef>;
 }

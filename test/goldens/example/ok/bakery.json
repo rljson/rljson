@@ -7,14 +7,14 @@
         "items": [
           {
             "table": "cakes",
-            "ref": "WUmWBtwDHygFr7onFkS1Ro",
-            "_hash": "u1A2mk0GgMN19_5vl2xBFU"
+            "ref": "1eIAKbj7CdCRhQBDYWGx36",
+            "_hash": "o3IPtiy7hU6-DNP9IVr6uw"
           }
         ],
-        "_hash": "LWm73Eo9_WtG042j3XbVMN"
+        "_hash": "mlFVYBdPYYhN3dzt5j_vu5"
       }
     ],
-    "_hash": "DkkrshIYNxeKq-Ub8Bqb92"
+    "_hash": "BdlKIwKhkpdbvWXK8l3xTy"
   },
   "cakes": {
     "_type": "cakes",
@@ -22,15 +22,15 @@
       {
         "id": "cake1",
         "sliceIdsTable": "slices",
-        "sliceIdsRow": "wyYfK5E4ArrMKQ_zvi2-EE",
+        "sliceIdsRow": "Ko990SJfgPJvNGxC63CRf7",
         "layers": {
-          "recipeLayers": "LTjCmRWGh_PZ-kaiGdOhoM",
-          "_hash": "2m77FxwmZWCGEZHmkt5-Wq"
+          "recipeLayers": "252mlMyxviEDonLfTIxowe",
+          "_hash": "Q2Y0KZfcaQw_QE24XkVRrV"
         },
-        "_hash": "WUmWBtwDHygFr7onFkS1Ro"
+        "_hash": "1eIAKbj7CdCRhQBDYWGx36"
       }
     ],
-    "_hash": "V4d_Tb88RM_wBeo2xqfoi3"
+    "_hash": "iI7rL8hjwqix2yX4twnaF_"
   },
   "slices": {
     "_type": "sliceIds",
@@ -40,11 +40,10 @@
           "slice0",
           "slice1"
         ],
-        "remove": [],
-        "_hash": "wyYfK5E4ArrMKQ_zvi2-EE"
+        "_hash": "Ko990SJfgPJvNGxC63CRf7"
       }
     ],
-    "_hash": "cnGg1WO4AHE2QX2CO2_aQL"
+    "_hash": "zluBSFVXfU5hr8WITPmDFk"
   },
   "ingredientTypes": {
     "_type": "sliceIds",
@@ -53,11 +52,10 @@
         "add": [
           "flour"
         ],
-        "remove": [],
-        "_hash": "UNxHIyPK7AACyUsbISW7bp"
+        "_hash": "PkhmVS6-Qh4kStahvWGj9Y"
       }
     ],
-    "_hash": "c1w4IVG4J4JANpcTu8p7Jd"
+    "_hash": "wfrIc-weVVwv7J7iW8-9Yy"
   },
   "recipeLayers": {
     "_type": "layers",
@@ -65,16 +63,16 @@
       {
         "componentsTable": "recipes",
         "sliceIdsTable": "slices",
-        "sliceIdsTableRow": "wyYfK5E4ArrMKQ_zvi2-EE",
+        "sliceIdsTableRow": "Ko990SJfgPJvNGxC63CRf7",
         "add": {
-          "slice0": "hrbQ0G76e2wcoa6JQBoikR",
-          "slice1": "hrbQ0G76e2wcoa6JQBoikR",
-          "_hash": "VAtPeIaFvuMJjDjmqPwPU-"
+          "slice0": "wyhku30bjjFq7YEJgsG_Wt",
+          "slice1": "wyhku30bjjFq7YEJgsG_Wt",
+          "_hash": "e-nbYmh7BoF0wpjoY1o0OK"
         },
-        "_hash": "LTjCmRWGh_PZ-kaiGdOhoM"
+        "_hash": "252mlMyxviEDonLfTIxowe"
       }
     ],
-    "_hash": "5dHy-q_yKHQiSuB8bcEpDb"
+    "_hash": "DmipqNw9XNof6ZVQZx4cf4"
   },
   "recipes": {
     "_type": "layers",
@@ -83,15 +81,15 @@
         "id": "tastyCake",
         "componentsTable": "recipeIngredients",
         "sliceIdsTable": "ingredientTypes",
-        "sliceIdsTableRow": "UNxHIyPK7AACyUsbISW7bp",
+        "sliceIdsTableRow": "PkhmVS6-Qh4kStahvWGj9Y",
         "add": {
           "flour": "z5e4t8dYRgDCmWwMF-Az2i",
           "_hash": "sb9TbcXIUMADcPjFUB3Hna"
         },
-        "_hash": "hrbQ0G76e2wcoa6JQBoikR"
+        "_hash": "wyhku30bjjFq7YEJgsG_Wt"
       }
     ],
-    "_hash": "DxaNoU3WAOkWS0m59-FPUz"
+    "_hash": "HI4gKowU7MwQXQ7EOfxF1k"
   },
   "recipeIngredients": {
     "_type": "components",

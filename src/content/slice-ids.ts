@@ -24,7 +24,8 @@ export type SliceIdsRef = Ref;
  *
  * A row can extend a base row. Its slice ids are then the slice ids of the
  * base, plus `add`, minus `remove`. So a derived row stores only the
- * difference.
+ * difference. It adds or removes something; when nothing changes, the base
+ * itself is used again.
  * @example
  * ```ts
  * const cars2025 = hip<SliceIds>({ add: ['taycan', 'macan', 'ex30'] });
@@ -44,12 +45,13 @@ export interface SliceIds extends Json {
   base?: SliceIdsRef;
 
   /**
-   * The slice ids added to the base
+   * The slice ids added to the base. Always there, also when it is empty.
    */
   add: SliceId[];
 
   /**
-   * Optional: the slice ids removed from the base
+   * Optional: the slice ids removed from the base. Left out when nothing is
+   * removed: an empty list would give the same set another hash.
    */
   remove?: SliceId[];
 }
@@ -100,4 +102,4 @@ export const createSliceIdsTableCfg = (tableKey: string): TableCfg =>
     isHead: false,
     isRoot: false,
     isShared: true,
-  } as TableCfg);
+  }) as TableCfg;

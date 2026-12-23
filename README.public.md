@@ -99,13 +99,25 @@ import { SliceIds, SliceIdsTable } from '@rljson/rljson';
 const slices: SliceIdsTable = {
   _type: 'sliceIds',
   _data: [
-    { add: ['slice0', 'slice1'], remove: [], _hash: 'wyY...' },
+    { add: ['slice0', 'slice1'], _hash: 'HASH1' },
   ],
   _hash: 'cnG...',
 };
 ```
 
 Derived sets can modify an existing set using `base`, `add`, and `remove`.
+
+The same content has the same hash only when it is written in one form. For
+slice ID rows and for layers:
+
+- `remove` is left out when nothing is removed; in a layer, a `remove` that
+  holds only `_hash` is empty too. The validator reports it as
+  `removeIsEmpty`
+- `add` is always there, also when it is empty
+- a row with a `base` adds or removes something. When nothing changes, use the
+  base itself. A layer without changes is right only when its slice IDs row
+  differs from that of its base. The validator reports the others as
+  `derivedRowChangesNothing`
 
 ### Layers
 

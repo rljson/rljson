@@ -116,7 +116,6 @@ export const bakeryExample = (): Bakery => {
     _data: [
       {
         add: ['slice0', 'slice1'],
-        remove: [],
       },
     ],
   });
@@ -126,7 +125,6 @@ export const bakeryExample = (): Bakery => {
     _data: [
       {
         add: ['flour'],
-        remove: [],
       },
     ],
   });

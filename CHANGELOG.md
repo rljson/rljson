@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### One form for `add` and `remove`
+
+- **New error `removeIsEmpty`**: a slice ids row or a layer whose `remove` is
+  empty. Leave it out; an empty one gives the same content another hash.
+- **New error `derivedRowChangesNothing`**: a slice ids row with a `base` that
+  adds and removes nothing, and such a layer on the slice ids row of its base.
+- Both are checked before the references, so an import that lets missing
+  references pass still reports them.
+- `layerAssignmentsDoNotMatchSliceIds` counts the assignments a layer inherits
+  from its `base`. Before, a layer that changed one assignment on the slice
+  ids row of its base was reported.
+- The bakery example has no empty `remove` any more; its hashes changed.
+
 ### Validation: insert histories and cake references
 
 - The rule on `isRoot`, `isHead` and `isShared`
